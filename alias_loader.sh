@@ -89,6 +89,10 @@ else
     fi
 fi
 
+# allow multiline editing in the terminal
+bindkey '^?' backward-delete-char
+bindkey '^H' backward-delete-char
+
 # re-add emacs style short cut to the command line editor
 bindkey '^x^e' edit-command-line
 
