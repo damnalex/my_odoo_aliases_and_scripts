@@ -199,7 +199,7 @@ fi
 ##################################################
 # scripts / alias defined in this repo to call at each terminal startup
 
-gov 18.0
+gov base
 
 # active support tools completion
 mkdir $HOME/.oe-complete 2>/dev/null

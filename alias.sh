@@ -441,34 +441,8 @@ _db_version() {
 }
 
 oes() {
-    # start oe-support, with some smartness
-    if [[ $1 == "raw" ]]; then
-        shift
-    else
-        if [[ " $* " == *" --help "* ]]; then
-            # no venv shenanigans
-        else
-            if [[ $1 == "fetch" ]]; then
-                local version=$(o_ver $2 --short | tail -1)
-                if [[ -n $version ]]; then
-                    echo '---------------------'
-                    go_venv $version
-                fi
-            fi
-            if [[ $1 == "start" ]] || [[ $1 == "restore" ]]; then
-                local version=$(_db_version $(list_db_like "%$2")) 2>/dev/null
-                if [[ $version != "" ]]; then
-                    go_venv $version
-                fi
-            fi
-        fi
-    fi
-    # start odoo support
-    # echo " $ST/oe-support.py $@ "
-    eval $ST/oe-support.py $@
+    $ST/oe-support.py $@
 }
-# source $ST/scripts/completion/oe-support-completion.sh
-# complete -o default -F _oe-support oes
 
 # pythonable
 droplike() {
@@ -514,23 +488,28 @@ update_all_multiverse_branches() {
 }
 
 build_odoo_virtualenv() {
-    for repo in 'odoo' 'enterprise' 'design-themes' 'industry'; do
-        git -C $SRC_MULTI/master/$repo fetch origin $1
-    done
-    if [[ $1 == "master" ]]; then
+    if [[ $1 == "base" ]]; then
         deactivate 2>/dev/null
-        virtualenv --clear "$SRC_MULTI/master/venv"
-        source $SRC_MULTI/master/venv/bin/activate
-        pip install -r $SRC_MULTI/master/odoo/requirements.txt
+        virtualenv --clear "$SRC_MULTI/../pyenvs/base"
+        source $SRC_MULTI/../pyenvs/base/bin/activate
     else
-        # setup git worktrees
-        oe-support worktree add $1
-        git -C $SRC_MULTI/master/industry worktree add $SRC_MULTI/$1/industry $1
-        # setup the base virtual env
-        deactivate 2>/dev/null
-        virtualenv --clear "$SRC_MULTI/$1/venv" #TODO: use recommended python version per odoo version
-        source $SRC_MULTI/$1/venv/bin/activate
-        pip install -r "$SRC_MULTI/$1/odoo/requirements.txt"
+        for repo in 'odoo' 'enterprise' 'design-themes' 'industry'; do
+            git -C $SRC_MULTI/master/$repo fetch origin $1
+        done
+        if [[ $1 == "master" ]]; then
+            deactivate 2>/dev/null
+            virtualenv --clear "$SRC_MULTI/../pyenvs/master"
+            source $SRC_MULTI/../pyenvs/master/bin/activate
+            pip install -r $SRC_MULTI/master/odoo/requirements.txt
+        else
+            # setup git worktrees
+            oe-support worktree add $1 # this should create the pyenv too
+            git -C $SRC_MULTI/master/industry worktree add $SRC_MULTI/$1/industry $1
+            deactivate 2>/dev/null
+            # virtualenv --clear "$SRC_MULTI/../pyenvs/$1" #TODO: use recommended python version per odoo version
+            source $SRC_MULTI/../pyenvs/$1/bin/activate
+            # pip install -r "$SRC_MULTI/$1/odoo/requirements.txt"
+        fi
     fi
     # ln -s $SRC "$SRC_MULTI/$1/src"     # slows down searches by having a gigantic code base to look through. Also some tool do not work well with symlinks
     go_venv $1
@@ -544,6 +523,7 @@ build_odoo_virtualenv() {
     pip install -r $AP/python_scripts/requirements.txt
     pip install -r $AP/python_scripts/other_requirements.txt
     deactivate
+    gov base
 }
 
 rebuild_virtualenvs() {
@@ -560,18 +540,11 @@ go_venv() {
     deactivate 2>/dev/null
     if [[ $# -eq 1 ]]; then
         local version=$1
-        source $SRC_MULTI/$version/venv/bin/activate &&
+        source $SRC_MULTI/../pyenvs/$version/bin/activate &&
             echo "virtualenv for $version activated"
     else
         echo "no virtualenv name provided, falling back to standard python env"
     fi
-}
-
-go_venv_current() {
-    # use the virtualenv for the currently checked out odoo branch
-    echo "THIS FUNCTION CANNOT WORK ANYMORE WITHOUT A FULL UNIVERSE SETUP !!!!!"
-    return
-    go_venv $(git_branch_version $ODOO)
 }
 
 #local-saas
