@@ -43,6 +43,15 @@ fi
 mkdir -p /state/home
 export HOME=/state/home
 
+# Seed the editor once without overwriting an existing configuration or plugins.
+mkdir -p "$HOME/.config" "$HOME/.local/share"
+if [ ! -e "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
+    cp -a /opt/ai-sandbox/home/.config/nvim "$HOME/.config/nvim"
+fi
+if [ ! -e "$HOME/.local/share/nvim" ] && [ ! -L "$HOME/.local/share/nvim" ]; then
+    cp -a /opt/ai-sandbox/home/.local/share/nvim "$HOME/.local/share/nvim"
+fi
+
 # 2. Setup persistent PostgreSQL data directory inside the state volume
 PG_VERSION=$(ls /usr/lib/postgresql/ | head -n 1)
 PG_DATA="/state/pgdata"
