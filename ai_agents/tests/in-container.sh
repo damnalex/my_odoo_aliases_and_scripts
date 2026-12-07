@@ -3,6 +3,17 @@ set -euo pipefail
 
 python3 /tests/test-host-open.py /usr/local/bin/xdg-open
 
+test "$AI_SANDBOX" = 1
+for sandbox in unset 0; do
+    env_args=(-u AI_SANDBOX)
+    if [ "$sandbox" != unset ]; then
+        env_args=("AI_SANDBOX=$sandbox")
+    fi
+    env "${env_args[@]}" nvim --headless \
+        -c 'lua assert(vim.fn.exists(":Copilot") == 0, "Copilot loaded outside the sandbox"); assert(require("telescope"), "Telescope did not load")' \
+        -c 'if v:errmsg != "" | cquit 1 | endif' -c 'qa!'
+done
+
 mkdir -p /tmp/lsp-smoke/python /tmp/lsp-smoke/lua \
     /tmp/lsp-smoke/odoo/odoo/odoo/addons /tmp/lsp-smoke/odoo/odoo/addons
 cat > /tmp/lsp-smoke/python/pyproject.toml <<'EOF'

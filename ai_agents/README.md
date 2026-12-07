@@ -32,6 +32,8 @@ Lua, Ruff, ty, and Odoo language servers. The Odoo server is used when the
 working directory contains an `odools.toml`; its paths must refer to files
 inside the container. `odoo_ls_server` and its bundled typeshed match the
 version of the Odoo Neovim client pinned in the configuration.
+The image sets `AI_SANDBOX=1`, which enables the Neovim Copilot plugin; the
+shared configuration does not load it when this variable is unset or different.
 For example, the pinned client selects the `main` profile:
 
 ```toml
