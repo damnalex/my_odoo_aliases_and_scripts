@@ -75,6 +75,7 @@ COPY host-open.sh /usr/local/bin/xdg-open
 COPY nvim-container.lua /etc/xdg/nvim/plugin/ai-sandbox.lua
 COPY nvim-setup.lua /tmp/nvim-setup.lua
 COPY --from=nvim-config . /opt/ai-sandbox/home/.config/nvim/
+ENV AI_SANDBOX=1
 RUN chmod +x /usr/local/bin/xdg-open \
     && HOME=/opt/ai-sandbox/home nvim --headless -u NONE \
         -c "lua vim.pack.add({}, { confirm = false })" \

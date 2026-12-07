@@ -117,7 +117,7 @@ end, {})
 --------------------------
 --------------------------
 
-vim.pack.add({
+local plugins = {
     -- Telescope:  an IDE like search interface
     { src = "https://github.com/nvim-lua/plenary.nvim", version = "master" }, -- default requirement
     { src = "https://github.com/nvim-telescope/telescope.nvim", version = "master" },
@@ -165,9 +165,12 @@ vim.pack.add({
     -- add completion for nvim specific lua
     { src = "https://github.com/hrsh7th/cmp-nvim-lua", version = "main" },
 
-    -- github copilot intergration (autocompletion)
-    { src = "https://github.com/github/copilot.vim", version = "release" },
-})
+}
+
+if vim.env.AI_SANDBOX == "1" then
+    table.insert(plugins, { src = "https://github.com/github/copilot.vim", version = "release" })
+end
+vim.pack.add(plugins)
 
 ---------------------------
 ---------------------------
